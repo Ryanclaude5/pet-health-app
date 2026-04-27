@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>毛孩健康手冊</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --earth-bg: #F5F0E8;
+  --earth-card: #FDFAF5;
+  --earth-brown: #8B6F47;
+  --earth-green: #6B8C5F;
+  --earth-warm: #C4956A;
+  --earth-dark: #3D2E1E;
+  --earth-muted: #9B8B7A;
+  --earth-border: rgba(139,111,71,0.15);
+  --earth-accent: #D4A96A;
+}
+body { font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif; background: var(--earth-bg); display: flex; justify-content: center; padding: 20px; min-height: 100vh; }
+.app { width: 100%; max-width: 390px; background: var(--earth-bg); min-height: 640px; border-radius: 24px; overflow: hidden; border: 0.5px solid var(--earth-border); }
+.header { background: var(--earth-dark); padding: 20px 16px 16px; }
+.header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.header h1 { font-size: 17px; font-weight: 500; color: #F5F0E8; letter-spacing: 0.5px; }
+.pet-hero { background: rgba(255,255,255,0.06); border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 14px; }
+.pet-circle { width: 52px; height: 52px; border-radius: 50%; background: var(--earth-accent); display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+.pet-hero-name { font-size: 18px; font-weight: 500; color: #F5F0E8; }
+.pet-hero-sub { font-size: 12px; color: rgba(245,240,232,0.6); margin-top: 2px; }
+.nav { display: flex; background: var(--earth-card); border-bottom: 0.5px solid var(--earth-border); }
+.nav-btn { flex: 1; padding: 11px 4px 9px; font-size: 10px; border: none; background: none; cursor: pointer; color: var(--earth-muted); display: flex; flex-direction: column; align-items: center; gap: 3px; letter-spacing: 0.3px; }
+.nav-btn.active { color: var(--earth-brown); border-bottom: 2px solid var(--earth-brown); }
+.nav-icon { font-size: 17px; }
+.content { padding: 16px; display: none; }
+.content.active { display: block; }
+.section-label { font-size: 11px; font-weight: 500; color: var(--earth-muted); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; margin-top: 16px; }
+.section-label:first-child { margin-top: 0; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.stat-card { background: var(--earth-card); border-radius: 14px; border: 0.5px solid var(--earth-border); padding: 14px; }
+.stat-card.accent { background: var(--earth-brown); }
+.stat-label { font-size: 11px; color: var(--earth-muted); margin-bottom: 6px; }
+.stat-card.accent .stat-label { color: rgba(245,240,232,0.7); }
+.stat-value { font-size: 22px; font-weight: 500; color: var(--earth-dark); }
+.stat-card.accent .stat-value { color: #F5F0E8; }
+.stat-unit { font-size: 12px; font-weight: 400; color: var(--earth-muted); }
+.stat-card.accent .stat-unit { color: rgba(245,240,232,0.7); }
+.stat-sub { font-size: 11px; color: var(--earth-muted); margin-top: 3px; }
+.stat-card.accent .stat-sub { color: rgba(245,240,232,0.6); }
+.card { background: var(--earth-card); border-radius: 16px; border: 0.5px solid var(--earth-border); padding: 16px; margin-bottom: 10px; }
+.reminder-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--earth-border); }
+.reminder-row:last-child { border-bottom: none; padding-bottom: 0; }
+.reminder-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-warn { background: #C4956A; }
+.dot-ok { background: #6B8C5F; }
+.reminder-title { font-size: 14px; color: var(--earth-dark); font-weight: 500; }
+.reminder-date { font-size: 12px; color: var(--earth-muted); margin-top: 1px; }
+.reminder-days { margin-left: auto; font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 500; flex-shrink: 0; }
+.days-warn { background: #F5ECD8; color: #8B6230; }
+.days-ok { background: #E8F0E4; color: #4A6B3F; }
+.record-row { padding: 12px 0; border-bottom: 0.5px solid var(--earth-border); }
+.record-row:last-child { border-bottom: none; padding-bottom: 0; }
+.record-top { display: flex; justify-content: space-between; align-items: center; }
+.record-name { font-size: 14px; font-weight: 500; color: var(--earth-dark); }
+.record-date { font-size: 12px; color: var(--earth-muted); }
+.record-detail { font-size: 12px; color: var(--earth-muted); margin-top: 3px; }
+.record-cost { font-size: 12px; color: var(--earth-brown); margin-top: 2px; font-weight: 500; }
+.add-btn { width: 100%; padding: 13px; background: var(--earth-dark); color: #F5F0E8; border: none; border-radius: 14px; font-size: 14px; cursor: pointer; margin-top: 12px; letter-spacing: 0.3px; }
+.weight-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 0.5px solid var(--earth-border); }
+.weight-row:last-child { border-bottom: none; }
+.weight-val { font-size: 16px; font-weight: 500; color: var(--earth-dark); min-width: 56px; }
+.weight-change { font-size: 12px; padding: 2px 8px; border-radius: 20px; }
+.w-up { background: #FCF0E8; color: #A0622A; }
+.w-down { background: #E8F0E4; color: #4A6B3F; }
+.weight-note { font-size: 12px; color: var(--earth-muted); margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div style="width:30px;height:30px;background:rgba(212,169,106,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;">🌿</div>
+      <h1>毛孩健康手冊</h1>
+    </div>
+    <div class="pet-hero">
+      <div class="pet-circle">🐕</div>
+      <div>
+        <div class="pet-hero-name">小白</div>
+        <div class="pet-hero-sub">柴犬 · 公 · 3歲2個月</div>
+      </div>
+      <div style="margin-left:auto;font-size:11px;color:rgba(245,240,232,0.5);text-align:right;">生日<br>2023.02.15</div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showTab('profile',this)"><span class="nav-icon">🐾</span>檔案</button>
+    <button class="nav-btn" onclick="showTab('weight',this)"><span class="nav-icon">⚖️</span>體重</button>
+    <button class="nav-btn" onclick="showTab('reminder',this)"><span class="nav-icon">🌱</span>提醒</button>
+    <button class="nav-btn" onclick="showTab('records',this)"><span class="nav-icon">🏡</span>就醫</button>
+  </div>
+
+  <div id="profile" class="content active">
+    <div class="stat-grid">
+      <div class="stat-card accent">
+        <div class="stat-label">目前體重</div>
+        <div class="stat-value">8.2 <span class="stat-unit">kg</span></div>
+        <div class="stat-sub">上次：8.4 kg</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">下次疫苗</div>
+        <div class="stat-value" style="font-size:16px;margin-top:4px;">5月 2026</div>
+        <div class="stat-sub" style="color:#C4956A;">18日後</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">上次健檢</div>
+        <div class="stat-value" style="font-size:16px;margin-top:4px;">2025年</div>
+        <div class="stat-sub">11月 20日</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">就醫次數</div>
+        <div class="stat-value">6 <span class="stat-unit">次</span></div>
+        <div class="stat-sub">今年 2 次</div>
+      </div>
+    </div>
+    <button class="add-btn">＋ 新增寵物</button>
+  </div>
+
+  <div id="weight" class="content">
+    <div class="card">
+      <canvas id="wChart" height="110"></canvas>
+    </div>
+    <div class="section-label">記錄列表</div>
+    <div class="card">
+      <div class="weight-row">
+        <div><div class="weight-val">8.2 kg</div><div style="font-size:11px;color:var(--earth-muted);">2026/04/20</div></div>
+        <span class="weight-change w-down">▼ 0.2</span>
+        <div class="weight-note">正常</div>
+      </div>
+      <div class="weight-row">
+        <div><div class="weight-val">8.4 kg</div><div style="font-size:11px;color:var(--earth-muted);">2026/03/15</div></div>
+        <span class="weight-change w-up">▲ 0.3</span>
+        <div class="weight-note">略重</div>
+      </div>
+      <div class="weight-row">
+        <div><div class="weight-val">8.1 kg</div><div style="font-size:11px;color:var(--earth-muted);">2026/02/10</div></div>
+        <span class="weight-change w-up">▲ 0.1</span>
+        <div class="weight-note">正常</div>
+      </div>
+    </div>
+    <button class="add-btn">＋ 新增體重記錄</button>
+  </div>
+
+  <div id="reminder" class="content">
+    <div class="section-label">即將到期</div>
+    <div class="card">
+      <div class="reminder-row">
+        <div class="reminder-dot dot-warn"></div>
+        <div><div class="reminder-title">年度疫苗</div><div class="reminder-date">到期：2026年5月15日</div></div>
+        <span class="reminder-days days-warn">18日後</span>
+      </div>
+      <div class="reminder-row">
+        <div class="reminder-dot dot-warn"></div>
+        <div><div class="reminder-title">驅蟲藥</div><div class="reminder-date">到期：2026年6月1日</div></div>
+        <span class="reminder-days days-warn">35日後</span>
+      </div>
+      <div class="reminder-row">
+        <div class="reminder-dot dot-ok"></div>
+        <div><div class="reminder-title">年度健檢</div><div class="reminder-date">到期：2026年11月20日</div></div>
+        <span class="reminder-days days-ok">207日後</span>
+      </div>
+    </div>
+    <button class="add-btn">＋ 新增提醒</button>
+  </div>
+
+  <div id="records" class="content">
+    <div class="section-label">就醫記錄</div>
+    <div class="card">
+      <div class="record-row">
+        <div class="record-top"><div class="record-name">皮膚敏感</div><div class="record-date">2026/03/10</div></div>
+        <div class="record-detail">愛寵動物醫院</div>
+        <div class="record-cost">HK$680</div>
+      </div>
+      <div class="record-row">
+        <div class="record-top"><div class="record-name">年度健檢</div><div class="record-date">2025/11/20</div></div>
+        <div class="record-detail">愛寵動物醫院</div>
+        <div class="record-cost">HK$1,200</div>
+      </div>
+      <div class="record-row">
+        <div class="record-top"><div class="record-name">腸胃不適</div><div class="record-date">2025/08/05</div></div>
+        <div class="record-detail">星匯獸醫診所</div>
+        <div class="record-cost">HK$450</div>
+      </div>
+    </div>
+    <button class="add-btn">＋ 新增就醫記錄</button>
+  </div>
+</div>
+
+<script>
+function showTab(tab, btn) {
+  document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'weight') drawChart();
+}
+function drawChart() {
+  const canvas = document.getElementById('wChart');
+  if (!canvas || canvas._drawn) return;
+  canvas._drawn = true;
+  new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels: ['1月', '2月', '3月', '4月'],
+      datasets: [{
+        data: [8.0, 8.1, 8.4, 8.2],
+        borderColor: '#8B6F47',
+        backgroundColor: 'rgba(139,111,71,0.08)',
+        borderWidth: 2,
+        pointRadius: 5,
+        pointBackgroundColor: '#8B6F47',
+        fill: true,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 7.5, max: 9, ticks: { font: { size: 11 }, color: '#9B8B7A' }, grid: { color: 'rgba(139,111,71,0.08)' } },
+        x: { ticks: { font: { size: 11 }, color: '#9B8B7A' }, grid: { display: false } }
+      }
+    }
+  });
+}
+</script>
+</body>
+</html>
